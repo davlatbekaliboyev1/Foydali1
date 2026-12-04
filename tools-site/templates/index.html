@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foydali asboblar</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0; padding: 20px; color: #222; }
+    .container { max-width: 640px; margin: 0 auto; }
+    h1 { text-align: center; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+    .tabs button { padding: 10px 14px; border: none; border-radius: 8px; background: #dde3f0; cursor: pointer; font-size: 15px; }
+    .tabs button.active { background: #3b6cf6; color: #fff; }
+    .tab { display: none; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .tab.active { display: block; }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; }
+    input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+    button.run { margin-top: 18px; width: 100%; padding: 12px; border: none; border-radius: 8px; background: #3b6cf6; color: #fff; font-size: 16px; cursor: pointer; }
+    button.run:disabled { background: #8fa7e8; cursor: wait; }
+    .status { margin-top: 12px; min-height: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Foydali asboblar</h1>
+
+  <div class="tabs">
+    <button class="active" data-tab="qr">QR kod</button>
+    <button data-tab="img2pdf">Rasm → PDF</button>
+    <button data-tab="pdf2word">PDF → Word</button>
+    <button data-tab="word2pdf">Word → PDF</button>
+  </div>
+
+  <!-- QR kod -->
+  <section class="tab active" id="qr">
+    <form data-endpoint="/qr" data-filename="qrcode.png">
+      <label>Matn yoki havola</label>
+      <textarea name="text" rows="3" required placeholder="https://..."></textarea>
+      <label>Hajmi (1–30)</label>
+      <input type="number" name="size" value="10" min="1" max="30">
+      <button class="run" type="submit">QR kod yaratish</button>
+      <div class="status"></div>
+    </form>
+  </section>
+
+  <!-- Rasm -> PDF -->
+  <section class="tab" id="img2pdf">
+    <form data-endpoint="/img2pdf" data-filename="rasmlar.pdf">
+      <label>Rasmlarni tanlang (bir nechta bo'lishi mumkin)</label>
+      <input type="file" name="files" accept="image/*" multiple required>
+      <button class="run" type="submit">PDF yaratish</button>
+      <div class="status"></div>
+    </form>
+  </section>
+
+  <!-- PDF -> Word -->
+  <section class="tab" id="pdf2word">
+    <form data-endpoint="/pdf2word" data-filename="output.docx">
+      <label>PDF faylni tanlang</label>
+      <input type="file" name="file" accept=".pdf" required>
+      <button class="run" type="submit">Word'ga aylantirish</button>
+      <div class="status"></div>
+    </form>
+  </section>
+
+  <!-- Word -> PDF -->
+  <section class="tab" id="word2pdf">
+    <form data-endpoint="/word2pdf" data-filename="output.pdf">
+      <label>Word faylni tanlang (.doc yoki .docx)</label>
+      <input type="file" name="file" accept=".doc,.docx" required>
+      <button class="run" type="submit">PDF'ga aylantirish</button>
+      <div class="status"></div>
+    </form>
+  </section>
+</div>
+
+<script>
+  // Tablarni almashtirish
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tabs button, .tab').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    };
+  });
+
+  // Formalarni yuborish va faylni yuklab olish
+  document.querySelectorAll('form[data-endpoint]').forEach(form => {
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = form.querySelector('button');
+      const status = form.querySelector('.status');
+      btn.disabled = true;
+      status.textContent = 'Ishlanmoqda, kuting...';
+
+      try {
+        const res = await fetch(form.dataset.endpoint, {
+          method: 'POST',
+          body: new FormData(form)
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'Noma\'lum xatolik');
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = form.dataset.filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        status.textContent = 'Tayyor! Fayl yuklab olindi.';
+      } catch (err) {
+        status.textContent = 'Xato: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+</script>
+</body>
+</html>
