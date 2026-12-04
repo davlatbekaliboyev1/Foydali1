@@ -1,0 +1,5 @@
+flask
+gunicorn
+qrcode[pil]
+pillow
+pdf2docx
