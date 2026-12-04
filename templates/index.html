@@ -5,40 +5,183 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Foydali asboblar</title>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0; padding: 20px; color: #222; }
-    .container { max-width: 640px; margin: 0 auto; }
-    h1 { text-align: center; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
-    .tabs button { padding: 10px 14px; border: none; border-radius: 8px; background: #dde3f0; cursor: pointer; font-size: 15px; }
-    .tabs button.active { background: #3b6cf6; color: #fff; }
-    .tab { display: none; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --accent: #06b6d4;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f1f5f9 50%, #ecfeff 100%);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    header { text-align: center; margin: 24px 0 32px; }
+    header .logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 64px; height: 64px; border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; font-size: 30px; margin-bottom: 14px;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, .3);
+    }
+    header h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+    header p { color: var(--muted); margin-top: 6px; font-size: 15px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+      margin-bottom: 20px;
+    }
+    .tabs button {
+      border: none; background: transparent; cursor: pointer;
+      padding: 12px 6px; border-radius: 10px;
+      font-size: 14px; font-weight: 600; color: var(--muted);
+      transition: all .2s ease;
+    }
+    .tabs button:hover { background: #f8fafc; color: var(--text); }
+    .tabs button.active {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, .35);
+    }
+
+    .tab {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+      animation: fade .3s ease;
+    }
     .tab.active { display: block; }
-    label { display: block; margin: 14px 0 6px; font-weight: 600; }
-    input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
-    button.run { margin-top: 18px; width: 100%; padding: 12px; border: none; border-radius: 8px; background: #3b6cf6; color: #fff; font-size: 16px; cursor: pointer; }
-    button.run:disabled { background: #8fa7e8; cursor: wait; }
-    .status { margin-top: 12px; min-height: 20px; text-align: center; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .tab h2 { font-size: 20px; margin-bottom: 4px; }
+    .tab .desc { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+    label.field-label {
+      display: block; font-weight: 600; font-size: 14px; margin: 16px 0 8px;
+    }
+
+    textarea, input[type="number"] {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 15px; font-family: inherit; background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    textarea:focus, input[type="number"]:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, .12);
+    }
+    textarea { resize: vertical; min-height: 96px; }
+
+    /* Fayl tanlash joyi */
+    .dropzone {
+      position: relative;
+      border: 2px dashed #c7d2fe;
+      background: #f8faff;
+      border-radius: 14px;
+      padding: 32px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+    .dropzone input[type="file"] {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: pointer;
+    }
+    .dropzone .icon { font-size: 34px; margin-bottom: 8px; }
+    .dropzone .title { font-weight: 600; color: var(--text); }
+    .dropzone .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .file-list {
+      margin-top: 12px; font-size: 13px; color: var(--primary-dark);
+      font-weight: 600; min-height: 18px; word-break: break-all;
+    }
+
+    button.run {
+      margin-top: 22px; width: 100%; padding: 14px;
+      border: none; border-radius: 12px; cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff; font-size: 16px; font-weight: 700;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, .3);
+      transition: transform .15s, box-shadow .2s, opacity .2s;
+    }
+    button.run:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(79, 70, 229, .35); }
+    button.run:active:not(:disabled) { transform: translateY(0); }
+    button.run:disabled { opacity: .6; cursor: not-allowed; }
+
+    .status {
+      margin-top: 14px; min-height: 22px; text-align: center;
+      font-size: 14px; font-weight: 500;
+    }
+    .status.loading { color: var(--muted); }
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--danger); }
+
+    .spinner {
+      display: inline-block; width: 14px; height: 14px; margin-right: 6px;
+      border: 2px solid #c7d2fe; border-top-color: var(--primary);
+      border-radius: 50%; vertical-align: -2px;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; }
+
+    @media (max-width: 560px) {
+      header h1 { font-size: 24px; }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .tab { padding: 20px; }
+    }
   </style>
 </head>
 <body>
 <div class="container">
-  <h1>Foydali asboblar</h1>
+  <header>
+    <div class="logo">🛠️</div>
+    <h1>Foydali asboblar</h1>
+    <p>QR kod, PDF va Word fayllar uchun bepul vositalar</p>
+  </header>
 
-  <div class="tabs">
-    <button class="active" data-tab="qr">QR kod</button>
-    <button data-tab="img2pdf">Rasm → PDF</button>
-    <button data-tab="pdf2word">PDF → Word</button>
-    <button data-tab="word2pdf">Word → PDF</button>
-  </div>
+  <nav class="tabs">
+    <button class="active" data-tab="qr">📱 QR kod</button>
+    <button data-tab="img2pdf">🖼️ Rasm → PDF</button>
+    <button data-tab="pdf2word">📄 PDF → Word</button>
+    <button data-tab="word2pdf">📝 Word → PDF</button>
+  </nav>
 
   <!-- QR kod -->
   <section class="tab active" id="qr">
+    <h2>QR kod yaratish</h2>
+    <p class="desc">Matn yoki havolani kiriting, QR kod PNG ko'rinishida yuklab olinadi.</p>
     <form data-endpoint="/qr" data-filename="qrcode.png">
-      <label>Matn yoki havola</label>
-      <textarea name="text" rows="3" required placeholder="https://..."></textarea>
-      <label>Hajmi (1–30)</label>
-      <input type="number" name="size" value="10" min="1" max="30">
+      <label class="field-label" for="qr-text">Matn yoki havola</label>
+      <textarea id="qr-text" name="text" required placeholder="https://example.com"></textarea>
+      <label class="field-label" for="qr-size">Hajmi (1–30)</label>
+      <input id="qr-size" type="number" name="size" value="10" min="1" max="30">
       <button class="run" type="submit">QR kod yaratish</button>
       <div class="status"></div>
     </form>
@@ -46,9 +189,16 @@
 
   <!-- Rasm -> PDF -->
   <section class="tab" id="img2pdf">
+    <h2>Rasmdan PDF yaratish</h2>
+    <p class="desc">Bir nechta rasmni tanlang. Ular bitta PDF faylga tartib bilan joylanadi.</p>
     <form data-endpoint="/img2pdf" data-filename="rasmlar.pdf">
-      <label>Rasmlarni tanlang (bir nechta bo'lishi mumkin)</label>
-      <input type="file" name="files" accept="image/*" multiple required>
+      <div class="dropzone">
+        <input type="file" name="files" accept="image/*" multiple required>
+        <div class="icon">🖼️</div>
+        <div class="title">Rasmlarni shu yerga tashlang yoki bosing</div>
+        <div class="hint">JPG, PNG, WEBP · maksimal 20 MB</div>
+        <div class="file-list"></div>
+      </div>
       <button class="run" type="submit">PDF yaratish</button>
       <div class="status"></div>
     </form>
@@ -56,9 +206,16 @@
 
   <!-- PDF -> Word -->
   <section class="tab" id="pdf2word">
+    <h2>PDF'dan Word yaratish</h2>
+    <p class="desc">Matnli PDF faylni tahrirlanadigan .docx formatiga aylantiring.</p>
     <form data-endpoint="/pdf2word" data-filename="output.docx">
-      <label>PDF faylni tanlang</label>
-      <input type="file" name="file" accept=".pdf" required>
+      <div class="dropzone">
+        <input type="file" name="file" accept=".pdf" required>
+        <div class="icon">📄</div>
+        <div class="title">PDF faylni shu yerga tashlang yoki bosing</div>
+        <div class="hint">Faqat .pdf · maksimal 20 MB</div>
+        <div class="file-list"></div>
+      </div>
       <button class="run" type="submit">Word'ga aylantirish</button>
       <div class="status"></div>
     </form>
@@ -66,13 +223,22 @@
 
   <!-- Word -> PDF -->
   <section class="tab" id="word2pdf">
+    <h2>Word'dan PDF yaratish</h2>
+    <p class="desc">.doc yoki .docx faylni PDF formatiga o'tkazing.</p>
     <form data-endpoint="/word2pdf" data-filename="output.pdf">
-      <label>Word faylni tanlang (.doc yoki .docx)</label>
-      <input type="file" name="file" accept=".doc,.docx" required>
+      <div class="dropzone">
+        <input type="file" name="file" accept=".doc,.docx" required>
+        <div class="icon">📝</div>
+        <div class="title">Word faylni shu yerga tashlang yoki bosing</div>
+        <div class="hint">.doc yoki .docx · maksimal 20 MB</div>
+        <div class="file-list"></div>
+      </div>
       <button class="run" type="submit">PDF'ga aylantirish</button>
       <div class="status"></div>
     </form>
   </section>
+
+  <footer>Fayllar konvertatsiyadan keyin serverdan o'chiriladi.</footer>
 </div>
 
 <script>
@@ -85,14 +251,33 @@
     };
   });
 
+  // Tanlangan fayl nomlarini ko'rsatish
+  document.querySelectorAll('.dropzone input[type="file"]').forEach(input => {
+    const zone = input.parentElement;
+    const list = zone.querySelector('.file-list');
+    input.addEventListener('change', () => {
+      const files = [...input.files];
+      if (!files.length) { list.textContent = ''; return; }
+      list.textContent = files.length === 1
+        ? '✔ ' + files[0].name
+        : '✔ ' + files.length + ' ta fayl tanlandi';
+    });
+    ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, () => zone.classList.add('drag')));
+    ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, () => zone.classList.remove('drag')));
+  });
+
   // Formalarni yuborish va faylni yuklab olish
   document.querySelectorAll('form[data-endpoint]').forEach(form => {
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const btn = form.querySelector('button');
+      const btn = form.querySelector('button.run');
       const status = form.querySelector('.status');
+      const original = btn.textContent;
+
       btn.disabled = true;
-      status.textContent = 'Ishlanmoqda, kuting...';
+      btn.textContent = 'Ishlanmoqda...';
+      status.className = 'status loading';
+      status.innerHTML = '<span class="spinner"></span>Iltimos, kuting...';
 
       try {
         const res = await fetch(form.dataset.endpoint, {
@@ -110,11 +295,14 @@
         a.download = form.dataset.filename;
         a.click();
         URL.revokeObjectURL(url);
-        status.textContent = 'Tayyor! Fayl yuklab olindi.';
+        status.className = 'status ok';
+        status.textContent = '✔ Tayyor! Fayl yuklab olindi.';
       } catch (err) {
-        status.textContent = 'Xato: ' + err.message;
+        status.className = 'status err';
+        status.textContent = '✖ ' + err.message;
       } finally {
         btn.disabled = false;
+        btn.textContent = original;
       }
     });
   });
